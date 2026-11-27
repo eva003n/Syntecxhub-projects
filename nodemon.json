@@ -1,0 +1,6 @@
+{
+    "watch": ["src", ".env", ".env.development"],
+    "ext": "js,env,yaml",
+    "exec": "node src/server.js",
+    "delay": 1000
+}
