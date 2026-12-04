@@ -1,11 +1,26 @@
 import {model, Schema} from "mongoose"
+import bcrypt from "bcryptjs"
+
+const SALT_ROUNDS = 12;
 
 const userSchema = new Schema(
   {
-    username: String,
+    username: {
+      type: String,
+      unique: true,
+      sparse: true, // older users may have no username
+      trim: true,
+    },
     email: {
       type: String,
       unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    // Never returned by queries unless asked for with .select("+password")
+    password: {
+      type: String,
+      select: false,
     },
     phoneNumber: String,
 
@@ -24,6 +39,17 @@ const userSchema = new Schema(
   },
 );
 
+// Hash the password whenever it is set or changed
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
+});
+
+userSchema.methods.comparePassword = function (candidate) {
+  if (!this.password) return Promise.resolve(false);
+  return bcrypt.compare(candidate, this.password);
+};
+
 userSchema.set("toJSON", {
   transform: function(doc, user){
      user = {
@@ -32,6 +58,7 @@ userSchema.set("toJSON", {
      }
      delete user._id
      delete user.__v
+     delete user.password
      return user;
   }
 })
