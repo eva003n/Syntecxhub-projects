@@ -50,7 +50,18 @@ userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);
 };
 
+// A user's notes, for .populate("notes"). Nothing is stored on the user:
+// it is looked up from Note.owner. Soft-deleted notes are left out.
+userSchema.virtual("notes", {
+  ref: "Notes",
+  localField: "_id",
+  foreignField: "owner",
+  match: { deletedAt: null },
+  options: { sort: { updatedAt: -1 } },
+});
+
 userSchema.set("toJSON", {
+  virtuals: true,
   transform: function(doc, user){
      user = {
       ... user,

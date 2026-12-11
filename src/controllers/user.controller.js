@@ -7,6 +7,13 @@ export const getMe = asyncHandler(async (req, res) => {
     return res.status(200).json({ data: req.user })
 })
 
+// The signed-in user with all their notes (soft-deleted ones excluded),
+// filled in by Mongoose populate through the User "notes" virtual
+export const getMeWithNotes = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user._id).populate("notes")
+    return res.status(200).json({ data: user })
+})
+
 export const updateMe = asyncHandler(async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(req.user.id, req.validated, {
         returnDocument: "after",
@@ -46,7 +53,9 @@ export const updateUsers = asyncHandler(async(req, res, next) => {
     return res.status(200).json({data: updatedUser})
 })
 export const getUser = asyncHandler(async(req, res, next) => {
-    const user = await User.findById(req.validated.id)
+    const query = User.findById(req.validated.id)
+    if (req.validated.include === "notes") query.populate("notes")
+    const user = await query
 
     if(!user) {
         return res.status(404).json({error: "User does not exists"})

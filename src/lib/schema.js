@@ -21,6 +21,11 @@ export const idSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid id"),
 })
 
+// Admin GET /users/:id; ?include=notes populates the user's notes
+export const getUserSchema = idSchema.extend({
+  include: z.enum(["notes"]).optional(),
+});
+
 // Admin POST: full user, with defaults applied. Needs a password so the
 // account can actually sign in.
 export const userSchema = z.object({
