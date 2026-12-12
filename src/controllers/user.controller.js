@@ -1,3 +1,4 @@
+import { Note } from "../models/note.model.js"
 import { User } from "../models/user.model.js"
 import { asyncHandler } from "../utils/asynchandler.js"
 
@@ -72,7 +73,12 @@ export const getUsers = asyncHandler(async(req, res, next) => {
 
 
 export const deleteUsers = asyncHandler(async (req, res, next) => {
-    const user = await User.findByIdAndDelete(req.validated.id)
+    const { id } = req.validated
+
+    // Notes go first (trashed ones included): if this fails the user still
+    // exists, so the request can simply be retried
+    await Note.deleteMany({ owner: id })
+    const user = await User.findByIdAndDelete(id)
 
     if(!user) {
         return res.status(404).json({

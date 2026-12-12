@@ -1,11 +1,13 @@
 import {config} from "dotenv"
 
-config({
-    path: ".env"
-});
+// NODE_ENV may itself be set in .env, so read that file first without applying it
+const base = config({ path: ".env", processEnv: {}, quiet: true }).parsed ?? {};
+const nodeEnv = process.env.NODE_ENV || base.NODE_ENV;
 
+// The first value found wins: real environment variables, then
+// .env.<NODE_ENV>, then .env
 config({
-  path: `.env.${process.env.NODE_ENV}`,
+  path: nodeEnv ? [`.env.${nodeEnv}`, ".env"] : ".env",
 });
 
 export const { PORT, NODE_ENV, BASE_URL, DATABASE_URL } = process.env;
