@@ -1,8 +1,30 @@
 import {Router} from 'express'
-import { createUsers, deleteUsers, getUsers, updateUsers, getUser, getMe, getMeWithNotes, updateMe } from '../controllers/user.controller.js';
+import {
+  blockUser,
+  createUsers,
+  deleteUsers,
+  demoteUser,
+  getMe,
+  getMeWithNotes,
+  getUser,
+  getUsers,
+  promoteUser,
+  unblockUser,
+  updateMe,
+  updateUsers,
+} from '../controllers/user.controller.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { requireAuth, requireRole } from '../middleware/auth.middleware.js';
-import { getUserSchema, idSchema, patchUserSchema, replaceUserSchema, updateProfileSchema, userSchema } from '../lib/schema.js';
+import {
+  blockUserSchema,
+  getUserSchema,
+  idSchema,
+  listUsersSchema,
+  patchUserSchema,
+  replaceUserSchema,
+  updateProfileSchema,
+  userSchema,
+} from '../lib/schema.js';
 
 const router = Router();
 
@@ -20,10 +42,15 @@ router.patch("/me", validate(updateProfileSchema), updateMe);
 router.use(requireRole("admin"));
 
 router.post("/", validate(userSchema),  createUsers);
-router.get("/",  getUsers);
+router.get("/", validate(listUsersSchema), getUsers);
 router.get("/:id", validate(getUserSchema), getUser);
 router.put("/:id", validate(replaceUserSchema), updateUsers);
 router.patch("/:id", validate(patchUserSchema), updateUsers);
 router.delete("/:id", validate(idSchema), deleteUsers);
+
+router.patch("/:id/block", validate(blockUserSchema), blockUser);
+router.patch("/:id/unblock", validate(idSchema), unblockUser);
+router.patch("/:id/promote", validate(idSchema), promoteUser);
+router.patch("/:id/demote", validate(idSchema), demoteUser);
 
 export default router;

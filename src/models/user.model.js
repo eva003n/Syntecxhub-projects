@@ -1,5 +1,6 @@
 import {model, Schema} from "mongoose"
 import bcrypt from "bcryptjs"
+import { ROLES } from "../lib/roles.js"
 
 const SALT_ROUNDS = 12;
 
@@ -26,11 +27,21 @@ const userSchema = new Schema(
 
     role: {
       type: String,
+      enum: ROLES,
       default: "user",
     },
+    // false = blocked: the user can't sign in and their tokens stop working
     isActive: {
       type: Boolean,
       default: true,
+    },
+    blockedAt: {
+      type: Date,
+      default: null,
+    },
+    blockedReason: {
+      type: String,
+      default: null,
     },
     profilePicture: String,
   },

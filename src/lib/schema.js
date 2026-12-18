@@ -1,4 +1,5 @@
 import z from 'zod'
+import { ROLES } from './roles.js'
 
 // Shared rules so sign-up, profile edits and admin edits agree
 const username = z.string().trim().min(3).max(30)
@@ -12,7 +13,7 @@ const userFields = {
   username,
   email,
   phoneNumber: z.string().optional(),
-  role: z.string().optional(),
+  role: z.enum(ROLES).optional(),
   isActive: z.boolean().optional(),
   profilePicture: z.string().optional(),
 };
@@ -20,6 +21,20 @@ const userFields = {
 export const idSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid id"),
 })
+
+// Admin GET /users: filters + pagination (query strings, so numbers are coerced)
+export const listUsersSchema = z.object({
+  role: z.enum(ROLES).optional(),
+  isActive: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
+  q: z.string().trim().min(1).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+// Admin PATCH /users/:id/block; the reason is optional
+export const blockUserSchema = idSchema.extend({
+  reason: z.string().trim().min(1).max(500).optional(),
+});
 
 // Admin GET /users/:id; ?include=notes populates the user's notes
 export const getUserSchema = idSchema.extend({

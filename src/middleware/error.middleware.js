@@ -1,6 +1,7 @@
 import { logger } from "../lib/logger.js"
 
-const log = logger()
+// Exported so tests can check what gets logged
+export const log = logger()
 
 export const errorHandler = (err, req, res, next) => {
     // Malformed JSON body
@@ -18,8 +19,15 @@ export const errorHandler = (err, req, res, next) => {
         return res.status(400).json({ error: err.message })
     }
 
-    log.error(err)
-    return res.status(err?.status ?? 500).json({
+    const status = err?.status ?? 500
+
+    // 4xx errors are expected client mistakes (bad token, not found...);
+    // only server errors are worth logging
+    if (status >= 500) {
+        log.error(err)
+    }
+
+    return res.status(status).json({
         error: err?.message ?? "Internal server error",
     })
 }
