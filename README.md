@@ -27,7 +27,7 @@ You need Node.js 24.22.2 or later, pnpm 12, and a MongoDB database (local or hos
 1. Clone the repository and install dependencies:
 
    ```bash
-   git clone https://github.com/eva003n/Syntecxhub-projects.git
+   git clone --depth 1 https://github.com/eva003n/Syntecxhub-projects.git
    cd Syntecxhub-projects
    pnpm install
    ```
